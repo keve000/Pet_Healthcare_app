@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#FAF7F2">
+  <title>フレディの健康管理ノート</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23E8A87C'/%3E%3Cellipse cx='32' cy='40' rx='13' ry='10' fill='%23FFFBF5'/%3E%3Ccircle cx='18' cy='27' r='5.5' fill='%23FFFBF5'/%3E%3Ccircle cx='27' cy='20' r='5.5' fill='%23FFFBF5'/%3E%3Ccircle cx='37' cy='20' r='5.5' fill='%23FFFBF5'/%3E%3Ccircle cx='46' cy='27' r='5.5' fill='%23FFFBF5'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="app-header no-print">
+      <div class="header-inner">
+        <div class="header-top">
+          <div class="brand">
+            <div class="brand-avatar" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="48" height="48" rx="14" fill="#F2DEC9"/>
+                <path d="M13 21C10.5 18 10.5 13 13.5 11.5C15.5 10.5 18 12.5 19.5 15.5" stroke="#7A5236" stroke-width="2.4" stroke-linecap="round"/>
+                <path d="M35 21C37.5 18 37.5 13 34.5 11.5C32.5 10.5 30 12.5 28.5 15.5" stroke="#7A5236" stroke-width="2.4" stroke-linecap="round"/>
+                <ellipse cx="24" cy="26.5" rx="12.5" ry="11" fill="#FFFDF9" stroke="#7A5236" stroke-width="2.2"/>
+                <circle cx="19.5" cy="24" r="1.7" fill="#3A2D25"/>
+                <circle cx="28.5" cy="24" r="1.7" fill="#3A2D25"/>
+                <ellipse cx="24" cy="28" rx="3" ry="2.2" fill="#5A3E2D"/>
+                <path d="M21 31.5C22.2 33 25.8 33 27 31.5" stroke="#5A3E2D" stroke-width="1.9" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="brand-text">
+              <h1>フレディの健康管理</h1>
+              <p class="brand-subtitle">毎日の様子とお薬の記録ノート</p>
+            </div>
+          </div>
+
+          <div class="header-status">
+            <span id="live-clock" class="live-clock" aria-label="現在時刻">--:--</span>
+            <span id="save-status" class="save-badge" role="status" aria-live="polite">
+              <span class="save-dot"></span>
+              <span id="save-status-text">ローカル保存済み</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Date Navigation & Tabs -->
+        <div class="header-controls">
+          <div class="date-nav" aria-label="日付の切り替え">
+            <button type="button" id="btn-prev-day" class="icon-btn" aria-label="前の日へ" title="前の日">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+
+            <label class="date-display-wrap" title="カレンダーから日付を選ぶ">
+              <input type="date" id="date-picker-input" class="date-picker-hidden" aria-label="日付を選択">
+              <span id="date-display-text" class="date-display-text">----年--月--日</span>
+              <span id="today-badge" class="today-pill">今日</span>
+            </label>
+
+            <button type="button" id="btn-next-day" class="icon-btn" aria-label="次の日へ" title="次の日">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+
+            <button type="button" id="btn-go-today" class="text-btn hidden">今日へ</button>
+          </div>
+
+          <nav class="main-tabs" role="tablist" aria-label="表示切り替え">
+            <button type="button" role="tab" aria-selected="true" class="tab-btn active" data-tab="daily">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              <span>記録する</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" class="tab-btn" data-tab="history">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+              <span>履歴・経過</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" class="tab-btn" data-tab="report">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              <span>病院レポート・保存</span>
+            </button>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <!-- Past Date Notice -->
+    <div id="past-date-banner" class="past-date-banner hidden no-print" role="status">
+      <div class="past-date-inner">
+        <span id="past-date-banner-text">過去の記録を表示しています</span>
+        <button type="button" id="btn-banner-today" class="btn-chip-light">今日に戻る</button>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- TAB 1: DAILY RECORDING -->
+      <section id="tab-daily" class="tab-panel active no-print" role="tabpanel">
+        <div class="daily-grid">
+          <!-- Left / Primary Column -->
+          <div class="daily-main">
+            <!-- Section ①: One-tap buttons -->
+            <section class="card section-card" aria-labelledby="sec-onetap-title">
+              <div class="section-header">
+                <div>
+                  <h2 id="sec-onetap-title" class="section-title">
+                    <span class="sec-num">1</span>
+                    ワンタップ記録
+                  </h2>
+                  <p class="section-desc">ボタンを押すだけで回数と時刻を自動保存します</p>
+                </div>
+                <button type="button" id="btn-add-custom-event" class="btn-subtle">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  <span>時刻を指定して追加</span>
+                </button>
+              </div>
+
+              <div class="group-label">気になる様子（症状）</div>
+              <div id="symptom-buttons-grid" class="onetap-grid onetap-grid-symptoms"></div>
+
+              <div class="group-label">毎日のケア・落ち着いた様子</div>
+              <div id="care-buttons-grid" class="onetap-grid onetap-grid-care"></div>
+            </section>
+
+            <!-- Section ②: Medicine buttons -->
+            <section class="card section-card" aria-labelledby="sec-med-title">
+              <div class="section-header">
+                <div>
+                  <h2 id="sec-med-title" class="section-title">
+                    <span class="sec-num">2</span>
+                    お薬の記録
+                  </h2>
+                  <p class="section-desc">飲ませた時刻を記録して、ピクつきとの時間関係を見やすくします</p>
+                </div>
+              </div>
+              <div id="med-buttons-grid" class="med-grid"></div>
+            </section>
+
+            <!-- Section ③: Daily Summary & Memo -->
+            <section class="card section-card" aria-labelledby="sec-summary-title">
+              <div class="section-header">
+                <div>
+                  <h2 id="sec-summary-title" class="section-title">
+                    <span class="sec-num">3</span>
+                    1日のまとめ・メモ
+                  </h2>
+                  <p class="section-desc">ごはんの食べ具合や気づいたことを残せます</p>
+                </div>
+              </div>
+
+              <div class="meal-block">
+                <label class="field-label">ごはん</label>
+                <div id="meal-selector" class="meal-selector" role="group" aria-label="ごはんの食べ具合"></div>
+              </div>
+
+              <div class="memo-block">
+                <div class="memo-label-row">
+                  <label for="daily-memo" class="field-label">気づいたことメモ</label>
+                  <button type="button" id="btn-insert-time" class="btn-mini">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <span>今の時刻を挿入</span>
+                  </button>
+                </div>
+                <textarea
+                  id="daily-memo"
+                  class="memo-textarea"
+                  rows="5"
+                  placeholder="例：朝の薬から4時間くらいで少し顔のピクつきが出た。夕方は落ち着いてよく眠れていた。食欲はいつも通り。"
+                ></textarea>
+                <div class="memo-footer">
+                  <span id="memo-save-hint" class="memo-hint">入力すると自動でローカル保存されます</span>
+                  <span id="memo-char-count" class="memo-count">0文字</span>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- Right / Timeline & Log Column -->
+          <div class="daily-side">
+            <!-- 24h Timeline Card -->
+            <section class="card section-card timeline-card" aria-labelledby="sec-timeline-title">
+              <div class="section-header compact">
+                <div>
+                  <h2 id="sec-timeline-title" class="section-title">お薬と様子のタイムライン</h2>
+                  <p class="section-desc">0時〜24時の流れ（点にカーソルやタップで詳細表示）</p>
+                </div>
+              </div>
+
+              <div id="daily-timeline-viz" class="timeline-viz"></div>
+              <div id="timeline-detail-box" class="timeline-detail-box hidden"></div>
+
+              <div class="timeline-legend" aria-label="タイムライン凡例">
+                <span class="legend-item"><i class="dot dot-med-morning"></i>朝の薬</span>
+                <span class="legend-item"><i class="dot dot-med-noon"></i>昼の薬</span>
+                <span class="legend-item"><i class="dot dot-med-evening"></i>夜の薬</span>
+                <span class="legend-item"><i class="dot dot-twitch"></i>ピクつき</span>
+                <span class="legend-item"><i class="dot dot-pacing"></i>グルグル/徘徊</span>
+                <span class="legend-item"><i class="dot dot-stumble"></i>ふらつき/転倒</span>
+                <span class="legend-item"><i class="dot dot-calm"></i>穏やか/睡眠</span>
+              </div>
+
+              <div id="med-correlation-summary" class="correlation-box"></div>
+            </section>
+
+            <!-- Chronological Log Card -->
+            <section class="card section-card log-card" aria-labelledby="sec-log-title">
+              <div class="section-header compact">
+                <div class="log-title-row">
+                  <h2 id="sec-log-title" class="section-title">時刻の記録一覧</h2>
+                  <span id="log-count-badge" class="count-pill">0件</span>
+                </div>
+                <button type="button" id="btn-sort-order" class="btn-mini" title="並び順を切り替え">
+                  <span id="sort-order-label">古い順 ↑</span>
+                </button>
+              </div>
+
+              <div id="log-filter-bar" class="filter-bar" role="group" aria-label="記録の絞り込み">
+                <button type="button" class="filter-pill active" data-filter="all">すべて</button>
+                <button type="button" class="filter-pill" data-filter="med_symptom">お薬・症状のみ</button>
+                <button type="button" class="filter-pill" data-filter="care">ケア・様子のみ</button>
+              </div>
+
+              <div id="daily-log-list" class="log-list"></div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: HISTORY & PATTERNS -->
+      <section id="tab-history" class="tab-panel hidden no-print" role="tabpanel">
+        <div class="history-top-bar">
+          <div>
+            <h2 class="page-heading">履歴と経過のまとめ</h2>
+            <p class="page-subheading">お薬の時間とピクつきなどの傾向を日ごとに比較できます</p>
+          </div>
+          <div id="history-range-selector" class="segmented-control" role="group" aria-label="集計期間">
+            <button type="button" class="seg-btn active" data-range="7">7日間</button>
+            <button type="button" class="seg-btn" data-range="14">14日間</button>
+            <button type="button" class="seg-btn" data-range="30">30日間</button>
+            <button type="button" class="seg-btn" data-range="all">すべて</button>
+          </div>
+        </div>
+
+        <div id="history-stats-overview" class="kpi-grid"></div>
+
+        <div class="history-grid">
+          <section class="card section-card">
+            <div class="section-header compact">
+              <div>
+                <h3 class="section-title">お薬から「ピクつき」までの経過時間</h3>
+                <p class="section-desc">直前のお薬から何時間後にピクつきが出やすいかを自動集計</p>
+              </div>
+            </div>
+            <div id="history-interval-chart" class="interval-chart"></div>
+          </section>
+
+          <section class="card section-card">
+            <div class="section-header compact">
+              <div>
+                <h3 class="section-title">日別 24時間タイムライン比較</h3>
+                <p class="section-desc">日付をクリックするとその日の詳細へ移動します</p>
+              </div>
+            </div>
+            <div class="timeline-legend compact-legend">
+              <span class="legend-item"><i class="dot dot-med-morning"></i>朝薬</span>
+              <span class="legend-item"><i class="dot dot-med-noon"></i>昼薬</span>
+              <span class="legend-item"><i class="dot dot-med-evening"></i>夜薬</span>
+              <span class="legend-item"><i class="dot dot-twitch"></i>ピクつき</span>
+              <span class="legend-item"><i class="dot dot-pacing"></i>グルグル/徘徊</span>
+              <span class="legend-item"><i class="dot dot-stumble"></i>ふらつき/転倒</span>
+              <span class="legend-item"><i class="dot dot-calm"></i>穏やか</span>
+            </div>
+            <div id="history-multi-timeline" class="multi-timeline"></div>
+          </section>
+        </div>
+
+        <section class="card section-card">
+          <div class="section-header compact">
+            <div>
+              <h3 class="section-title">日別の記録一覧</h3>
+              <p class="section-desc">記録のある日付を新しい順に表示しています</p>
+            </div>
+          </div>
+          <div id="history-day-cards" class="history-day-list"></div>
+        </section>
+      </section>
+
+      <!-- TAB 3: VET REPORT & BACKUP -->
+      <section id="tab-report" class="tab-panel hidden" role="tabpanel">
+        <div class="report-layout">
+          <section class="card section-card no-print">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">動物病院で見せる用レポート</h2>
+                <p class="section-desc">診察時にそのまま見せたり、コピーや印刷ができます</p>
+              </div>
+              <div class="report-actions">
+                <select id="report-range-select" class="select-input" aria-label="レポート対象期間">
+                  <option value="today">表示中の1日のみ</option>
+                  <option value="7" selected>直近7日間</option>
+                  <option value="14">直近14日間</option>
+                  <option value="30">直近30日間</option>
+                  <option value="all">すべての記録</option>
+                </select>
+                <button type="button" id="btn-copy-report" class="btn-primary">テキストをコピー</button>
+                <button type="button" id="btn-print-report" class="btn-secondary">印刷 / PDF保存</button>
+              </div>
+            </div>
+
+            <div id="report-text-preview" class="report-preview" aria-label="レポート内容プレビュー"></div>
+          </section>
+
+          <div class="backup-grid no-print">
+            <section class="card section-card">
+              <div class="section-header compact">
+                <div>
+                  <h2 class="section-title">ローカル保存とバックアップ</h2>
+                  <p class="section-desc">記録はこのブラウザ内に自動保存されます。定期的なファイル保存もおすすめです。</p>
+                </div>
+              </div>
+
+              <div id="storage-info" class="storage-info-box"></div>
+
+              <div class="backup-buttons">
+                <button type="button" id="btn-export-json" class="btn-secondary">
+                  <span>バックアップを保存 (.json)</span>
+                </button>
+                <button type="button" id="btn-import-json" class="btn-secondary">
+                  <span>バックアップから復元 (.json)</span>
+                </button>
+                <input type="file" id="import-file-input" accept=".json,application/json" class="hidden">
+                <button type="button" id="btn-export-csv" class="btn-secondary">
+                  <span>Excel用CSV書き出し (.csv)</span>
+                </button>
+              </div>
+            </section>
+
+            <section class="card section-card danger-card">
+              <div class="section-header compact">
+                <div>
+                  <h2 class="section-title">データの整理・削除</h2>
+                  <p class="section-desc">不要な記録を消去したいときにお使いください</p>
+                </div>
+              </div>
+              <div class="backup-buttons">
+                <button type="button" id="btn-clear-today" class="btn-danger-outline">表示中の日の記録を消去</button>
+                <button type="button" id="btn-clear-all" class="btn-danger">すべてのデータを初期化</button>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- Printable Formatted Report -->
+        <div id="print-area" class="print-only"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal: Add / Edit Event -->
+  <div id="event-modal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title">記録を編集</h3>
+        <button type="button" id="btn-close-modal" class="icon-btn" aria-label="閉じる">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="event-form" class="modal-body">
+        <input type="hidden" id="modal-event-id">
+        <div class="form-field">
+          <label for="modal-event-type" class="field-label">項目</label>
+          <select id="modal-event-type" class="select-input full-width"></select>
+        </div>
+        <div class="form-field">
+          <label for="modal-event-time" class="field-label">時刻</label>
+          <input type="time" id="modal-event-time" class="text-input full-width" required>
+        </div>
+        <div class="form-field">
+          <label for="modal-event-note" class="field-label">一言メモ（任意）</label>
+          <input type="text" id="modal-event-note" class="text-input full-width" maxlength="120" placeholder="例：左の頬が10秒くらいピクついた">
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="btn-delete-event" class="btn-danger-outline hidden">削除</button>
+          <div class="modal-actions-right">
+            <button type="button" id="btn-cancel-modal" class="btn-secondary">キャンセル</button>
+            <button type="submit" class="btn-primary">保存する</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container no-print" aria-live="polite"></div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
